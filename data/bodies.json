@@ -75,5 +75,67 @@
     "mass_kg": 1.48e15,
     "detect_difficulty": 6,
     "habitability": 0.10
+  },
+  {
+    "id": "body.aurelio",
+    "kind": "asteroid",
+    "parent": "body.sol",
+    "orbit": { "type": "circular", "radius_au": 2.20, "period_days": 1200 },
+    "radius_km": 40,
+    "mass_kg": 9.4e17,
+    "detect_difficulty": 7,
+    "habitability": 0.10,
+    "fictional": true
+  },
+  {
+    "id": "body.vesta",
+    "kind": "asteroid",
+    "parent": "body.sol",
+    "orbit": { "type": "circular", "radius_au": 2.36, "period_days": 1325 },
+    "radius_km": 263,
+    "mass_kg": 2.59e20,
+    "detect_difficulty": 5,
+    "habitability": 0.15
+  },
+  {
+    "id": "body.ceres",
+    "kind": "dwarf_planet",
+    "parent": "body.sol",
+    "orbit": { "type": "circular", "radius_au": 2.77, "period_days": 1681 },
+    "radius_km": 473,
+    "mass_kg": 9.38e20,
+    "detect_difficulty": 5,
+    "habitability": 0.20
+  },
+  {
+    "id": "body.palas",
+    "kind": "asteroid",
+    "parent": "body.sol",
+    "orbit": { "type": "circular", "radius_au": 2.77, "period_days": 1686 },
+    "radius_km": 256,
+    "mass_kg": 2.04e20,
+    "detect_difficulty": 6,
+    "habitability": 0.10
+  },
+  {
+    "id": "body.brisa",
+    "kind": "asteroid",
+    "parent": "body.sol",
+    "orbit": { "type": "circular", "radius_au": 2.95, "period_days": 1850 },
+    "radius_km": 30,
+    "mass_kg": 1.7e17,
+    "detect_difficulty": 7,
+    "habitability": 0.10,
+    "fictional": true
+  },
+  {
+    "id": "body.higiea",
+    "kind": "asteroid",
+    "parent": "body.sol",
+    "orbit": { "type": "circular", "radius_au": 3.14, "period_days": 2030 },
+    "radius_km": 217,
+    "mass_kg": 8.7e19,
+    "detect_difficulty": 6,
+    "habitability": 0.10
   }
 ]

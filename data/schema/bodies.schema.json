@@ -38,6 +38,11 @@
           "minimum": 0,
           "type": "integer"
         },
+        "fictional": {
+          "default": false,
+          "description": "Si el cuerpo es ficticio, inventado para el juego (doc 22 §1.1); si falta, es real.",
+          "type": "boolean"
+        },
         "habitability": {
           "default": null,
           "description": "Habitabilidad (0–1); ausente si no aplica.",

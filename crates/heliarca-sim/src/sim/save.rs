@@ -116,7 +116,7 @@ use crate::time::{Calendar, CalendarDate, CalendarError, SimTime};
 pub const SAVE_FORMAT_VERSION: u32 = 1;
 
 /// Versión del algoritmo de la huella de `data/` (entra a la huella).
-const DATA_FINGERPRINT_VERSION: u32 = 2;
+const DATA_FINGERPRINT_VERSION: u32 = 3;
 /// Marca fija al comienzo del flujo canónico de la huella.
 const DATA_FINGERPRINT_MAGIC: &str = "heliarca.data.fingerprint";
 
@@ -321,6 +321,7 @@ fn write_body(w: &mut StateWriter, body: &Body) {
         detect_difficulty,
         habitability,
         deposits,
+        fictional,
     } = body;
     w.write_str(id);
     w.write_u8(match kind {
@@ -348,6 +349,7 @@ fn write_body(w: &mut StateWriter, body: &Body) {
         write_f64(w, *reserve_mt);
         write_f64(w, *access);
     }
+    w.write_u8(u8::from(*fictional));
 }
 
 fn write_entries(w: &mut StateWriter, entries: &[Entry]) {
@@ -1257,7 +1259,7 @@ mod tests {
         // GOLDEN: fija el algoritmo de la huella (ver `DATA_FINGERPRINT_VERSION`).
         assert_eq!(
             GameData::default().fingerprint().to_string(),
-            "182d74bda862537a00860c66d8a3228c"
+            "efccfdd30ececc7bd7800316ee92b741"
         );
     }
 }

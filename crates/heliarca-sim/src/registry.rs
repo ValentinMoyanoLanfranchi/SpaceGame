@@ -88,6 +88,7 @@
 //!         detect_difficulty: 0,
 //!         habitability: None,
 //!         deposits: Vec::new(),
+//!         fictional: false,
 //!     }
 //! }
 //!
@@ -869,6 +870,7 @@ mod tests {
                     access: 0.5,
                 })
                 .collect(),
+            fictional: false,
         }
     }
 

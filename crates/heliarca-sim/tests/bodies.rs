@@ -276,6 +276,7 @@ struct Fila {
     mass_kg: f64,
     detect_difficulty: u8,
     habitability: Option<f64>,
+    fictional: bool,
 }
 
 /// Compara el cuerpo `fila.id` del `data/` real con su fila, campo por campo. Los yacimientos
@@ -299,6 +300,7 @@ fn coincide_con_la_tabla(fila: &Fila) {
         detect_difficulty,
         habitability,
         deposits: _,
+        fictional,
     } = body;
     let orbita_esperada = fila.orbit.map(|(radius, period_days)| Orbit {
         kind: OrbitKind::Circular,
@@ -315,6 +317,7 @@ fn coincide_con_la_tabla(fila: &Fila) {
         "{id}: detect_difficulty"
     );
     assert_eq!(habitability, fila.habitability, "{id}: habitability");
+    assert_eq!(fictional, fila.fictional, "{id}: fictional");
 }
 
 #[test]
@@ -328,6 +331,7 @@ fn sol_coincide_con_la_tabla() {
         mass_kg: 1.989e30,
         detect_difficulty: 0,
         habitability: None,
+        fictional: false,
     });
 }
 
@@ -342,6 +346,7 @@ fn mercurio_coincide_con_la_tabla() {
         mass_kg: 3.30e23,
         detect_difficulty: 3,
         habitability: Some(0.05),
+        fictional: false,
     });
 }
 
@@ -356,6 +361,7 @@ fn venus_coincide_con_la_tabla() {
         mass_kg: 4.87e24,
         detect_difficulty: 2,
         habitability: Some(0.02),
+        fictional: false,
     });
 }
 
@@ -370,6 +376,7 @@ fn tierra_coincide_con_la_tabla() {
         mass_kg: 5.97e24,
         detect_difficulty: 0,
         habitability: Some(1.0),
+        fictional: false,
     });
 }
 
@@ -384,6 +391,7 @@ fn luna_coincide_con_la_tabla() {
         mass_kg: 7.35e22,
         detect_difficulty: 0,
         habitability: Some(0.30),
+        fictional: false,
     });
 }
 
@@ -398,6 +406,7 @@ fn marte_coincide_con_la_tabla() {
         mass_kg: 6.42e23,
         detect_difficulty: 2,
         habitability: Some(0.45),
+        fictional: false,
     });
 }
 
@@ -412,6 +421,7 @@ fn fobos_coincide_con_la_tabla() {
         mass_kg: 1.07e16,
         detect_difficulty: 6,
         habitability: Some(0.10),
+        fictional: false,
     });
 }
 
@@ -426,5 +436,146 @@ fn deimos_coincide_con_la_tabla() {
         mass_kg: 1.48e15,
         detect_difficulty: 6,
         habitability: Some(0.10),
+        fictional: false,
     });
+}
+
+#[test]
+fn aurelio_coincide_con_la_tabla() {
+    coincide_con_la_tabla(&Fila {
+        id: "body.aurelio",
+        kind: BodyKind::Asteroid,
+        parent: Some("body.sol"),
+        orbit: Some((OrbitRadius::Au(2.20), 1_200.0)),
+        radius_km: 40.0,
+        mass_kg: 9.4e17,
+        detect_difficulty: 7,
+        habitability: Some(0.10),
+        fictional: true,
+    });
+}
+
+#[test]
+fn vesta_coincide_con_la_tabla() {
+    coincide_con_la_tabla(&Fila {
+        id: "body.vesta",
+        kind: BodyKind::Asteroid,
+        parent: Some("body.sol"),
+        orbit: Some((OrbitRadius::Au(2.36), 1_325.0)),
+        radius_km: 263.0,
+        mass_kg: 2.59e20,
+        detect_difficulty: 5,
+        habitability: Some(0.15),
+        fictional: false,
+    });
+}
+
+#[test]
+fn ceres_coincide_con_la_tabla() {
+    coincide_con_la_tabla(&Fila {
+        id: "body.ceres",
+        kind: BodyKind::DwarfPlanet,
+        parent: Some("body.sol"),
+        orbit: Some((OrbitRadius::Au(2.77), 1_681.0)),
+        radius_km: 473.0,
+        mass_kg: 9.38e20,
+        detect_difficulty: 5,
+        habitability: Some(0.20),
+        fictional: false,
+    });
+}
+
+#[test]
+fn palas_coincide_con_la_tabla() {
+    coincide_con_la_tabla(&Fila {
+        id: "body.palas",
+        kind: BodyKind::Asteroid,
+        parent: Some("body.sol"),
+        orbit: Some((OrbitRadius::Au(2.77), 1_686.0)),
+        radius_km: 256.0,
+        mass_kg: 2.04e20,
+        detect_difficulty: 6,
+        habitability: Some(0.10),
+        fictional: false,
+    });
+}
+
+#[test]
+fn brisa_coincide_con_la_tabla() {
+    coincide_con_la_tabla(&Fila {
+        id: "body.brisa",
+        kind: BodyKind::Asteroid,
+        parent: Some("body.sol"),
+        orbit: Some((OrbitRadius::Au(2.95), 1_850.0)),
+        radius_km: 30.0,
+        mass_kg: 1.7e17,
+        detect_difficulty: 7,
+        habitability: Some(0.10),
+        fictional: true,
+    });
+}
+
+#[test]
+fn higiea_coincide_con_la_tabla() {
+    coincide_con_la_tabla(&Fila {
+        id: "body.higiea",
+        kind: BodyKind::Asteroid,
+        parent: Some("body.sol"),
+        orbit: Some((OrbitRadius::Au(314.0 / 100.0), 2_030.0)),
+        radius_km: 217.0,
+        mass_kg: 8.7e19,
+        detect_difficulty: 6,
+        habitability: Some(0.10),
+        fictional: false,
+    });
+}
+
+#[test]
+fn sin_el_campo_fictional_un_cuerpo_carga_como_real() {
+    let body = luna();
+    assert!(body.get("fictional").is_none());
+    assert!(!accepted("sin-fictional", &body).fictional);
+}
+
+#[test]
+fn fictional_se_respeta_si_es_booleano_y_se_rechaza_si_no() {
+    for value in [true, false] {
+        let mut body = luna();
+        body["fictional"] = json!(value);
+        let name = format!("fictional-{value}");
+        assert_eq!(accepted(&name, &body).fictional, value);
+    }
+    for (i, value) in [json!("true"), json!(1), Value::Null]
+        .into_iter()
+        .enumerate()
+    {
+        let mut body = luna();
+        body["fictional"] = value;
+        let errors = rejected(&format!("fictional-mal-{i}"), &body);
+        assert!(!errors.is_empty(), "{errors:?}");
+    }
+}
+
+#[test]
+fn el_esquema_declara_fictional_booleano_con_default_false() {
+    let text = &generate_all().expect("genera")["bodies.schema.json"];
+    let schema: Value = serde_json::from_str(text).expect("JSON");
+    let field = &schema["$defs"]["Body"]["properties"]["fictional"];
+    assert_eq!(field["type"], "boolean", "{field}");
+    assert_eq!(field["default"], false, "{field}");
+}
+
+#[test]
+fn en_data_solo_aurelio_y_brisa_son_ficticios() {
+    let bodies = DataLoader::load_dir(repo().join("data"))
+        .expect("data/ debe cargar")
+        .bodies;
+    assert_eq!(bodies.len(), 14);
+    let mut fictional: Vec<&str> = bodies
+        .iter()
+        .filter(|b| b.fictional)
+        .map(|b| b.id.as_str())
+        .collect();
+    fictional.sort_unstable();
+    assert_eq!(fictional, ["body.aurelio", "body.brisa"]);
 }

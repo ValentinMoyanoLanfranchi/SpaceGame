@@ -384,6 +384,7 @@ data/
 | `detect_difficulty` | Entero de 0 a 10 |
 | `habitability` | 0–1; ausente si no aplica |
 | `deposits` | Yacimientos: `good`, `reserve_mt` (> 0) y `access` (0–1) |
+| `fictional` | Booleano opcional; `false` si falta. `true` en Aurelio y Brisa (1.1). Entra en la huella de datos |
 
 Los valores numéricos deben ser finitos. El cargador rechaza lo que no cumpla, con archivo, id y campo.
 
