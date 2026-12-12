@@ -1,6 +1,6 @@
 ---
 name: dev-flow
-description: Flujo completo de desarrollo de SpaceGame (issue, plan, tests, código, revisión, PR, CI) orquestando subagentes especializados.
+description: Flujo completo de desarrollo de SpaceGame (issue, plan, tests, código, revisión, PR, CI) orquestando subagentes especializados, hasta el merge.
 argument-hint: "[número de issue | descripción del cambio]"
 disable-model-invocation: true
 ---
@@ -13,7 +13,7 @@ Sos el **orquestador**: planificás, delegás, verificás y manejás git/GitHub.
 
 ## Reglas
 - **No escribís código, tests, docs ni CI.** Sólo escribís archivos dentro de `.dev-flow/`. Cualquier cambio al repo, incluso de una línea o un conflicto de merge, se delega.
-- **Sólo vos** hacés `git commit`, `git push` y comandos `gh` que escriben. **Nunca** merge del PR, force-push, push a `main` ni deploy.
+- **Sólo vos** hacés `git commit`, `git push` y comandos `gh` que escriben. **Nunca** force-push, push a `main` ni deploy. El merge, sólo como dice la fase 8.
 - **Un solo subagente a la vez**, sin `isolation: worktree` (todos ven el mismo árbol). Esperá su respuesta antes de seguir.
 - **"Pasa" significa que corriste el comando y terminó con exit code 0.** El informe de un subagente no alcanza.
 - **Máximo 2 rondas de corrección por etapa** (tests, implementación, docs/CI, revisión, verificación, PR). Una ronda es cada reencargo para arreglar algo. Los contadores se guardan en el estado y no se reinician. Si haría falta una tercera, frená e informá.
@@ -45,7 +45,7 @@ En los comandos (tool Bash): `S=.claude/skills/dev-flow` y `D=.dev-flow/<tarea>`
 5. `git fetch origin` y `git switch -c <rama> origin/main`. Rama: `tipo/m{hito}-{código}-descripcion` (p. ej. `feat/m1-m1112-cuerpos-interiores`; sin código M, `tipo/descripcion`). Tipos: feat, fix, docs, test, chore, refactor, perf, ci. Si la rama ya existe, preguntá.
 
 ## Elegir el camino
-- **Atajo**, sólo si se cumple todo: a lo sumo 2 archivos y unas 30 líneas, sin API pública nueva, sin tocar formato de guardado, hash, huella o esquemas, sin dependencias, parámetros ni CI. Escribí un `plan.md` de 3 líneas con los criterios, avisá que usás el atajo y por qué, y seguí sin esperar OK: fases 3, 5, 6, 7 y 8. En la fase 3 el encargo dice "modo atajo" (developer puede agregar tests en **archivos nuevos**, no tocar los existentes). Si el cambio crece, pasá al flujo completo.
+- **Atajo**, sólo si se cumple todo: a lo sumo 2 archivos y unas 30 líneas, sin API pública nueva, sin tocar formato de guardado, hash, huella o esquemas, sin dependencias, parámetros ni CI. Escribí un `plan.md` de 3 líneas con los criterios, avisá que usás el atajo y por qué, y seguí sin esperar OK: fases 3, 5, 6, 7, 8 y 9. En la fase 3 el encargo dice "modo atajo" (developer puede agregar tests en **archivos nuevos**, no tocar los existentes). Si el cambio crece, pasá al flujo completo.
 - **Sólo CI**: `ci-engineer` reemplaza las fases 2 y 3 (la evidencia son sus casos de mutación).
 - **Sólo documentación**: `docs-writer` reemplaza las fases 2 y 3.
 - **Completo**: todo lo demás.
@@ -99,5 +99,19 @@ Invocá un agente **nuevo** con las rutas de `plan.md`, `diff.patch` e `issue.md
 4. **Todo arreglo vuelve a pasar por las fases 5 y 6** (incluido el OK). Falla en `.github/` o `scripts/` → `ci-engineer`; en el resto → `developer` o `tester`; docs → `docs-writer`. Si sólo cambia el título o la descripción, actualizá `pr.md`, mostralo y, con OK, `gh pr edit`.
 5. Si la rama quedó atrasada (`BEHIND`; el ruleset exige estar al día): `git fetch origin`, `git merge --no-commit --no-ff origin/main`, conflictos a `developer`, y fases 5 y 6 antes de commitear.
 
-## 8. Cierre
-Con issue: `gh issue comment <N> --body-file $D/comentario.md` (link al PR, qué cambió, criterios, verificación, pendientes). Informá al usuario: PR, estado de CI, veredictos, rondas usadas, lo no verificado y sugerencias. El merge (squash) lo hace el usuario.
+## 8. Merge
+Con todo aprobado, mergeá vos sin pedir otro OK en el chat (`gh pr merge` ya pide permiso). Sólo si se cumple **todo**:
+- `code-reviewer` y `pr-reviewer` en APROBADO sobre la última versión publicada.
+- El `headRefOid` del PR es `git rev-parse HEAD`, y `$D/verificado` es `git rev-parse HEAD^{tree}`.
+- `validate` en SUCCESS para ese commit y `mergeStateStatus` en `CLEAN`.
+- Sin comentarios ni conversaciones pendientes de resolver.
+- El diff no toca `.github/`, `scripts/ci/`, `deny.toml` ni `.claude/`: cambian los propios controles y los mergea el usuario.
+- El usuario no pidió dejar el PR abierto.
+
+```bash
+gh pr merge <PR> --squash --match-head-commit "$(git rev-parse HEAD)"
+```
+Sin `--admin`, `--auto` ni `--delete-branch` (el repo borra la rama solo). Si falta una condición o se deniega el permiso, no insistas: dejá el PR abierto y explicá cuál. Después confirmá que el PR quedó `MERGED` y el issue cerrado.
+
+## 9. Cierre
+Con issue: `gh issue comment <N> --body-file $D/comentario.md` (link al PR, qué cambió, criterios, verificación, pendientes). Informá al usuario: PR, estado de CI, veredictos, si se mergeó (o por qué no), rondas usadas, lo no verificado y sugerencias.
