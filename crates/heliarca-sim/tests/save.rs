@@ -424,6 +424,7 @@ fn la_huella_ve_los_cambios_numericos() {
         detect_difficulty: 1,
         habitability: Some(0.0),
         deposits: vec![],
+        fictional: false,
     };
     let con = |radius_km| {
         let mut data = repo_data();
@@ -454,6 +455,7 @@ fn la_huella_ve_los_cambios_numericos() {
         }
     };
     assert_ne!(huella(&|b| b.mass_kg = 7.36e22), con(1737.4));
+    assert_ne!(huella(&|b| b.fictional = true), con(1737.4));
     assert_ne!(huella(&|b| b.kind = BodyKind::Asteroid), con(1737.4));
     assert_ne!(
         huella(&orbita(OrbitRadius::Au(1.0))),

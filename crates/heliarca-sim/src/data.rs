@@ -238,6 +238,9 @@ pub struct Body {
     /// Yacimientos.
     #[serde(default)]
     pub deposits: Vec<Deposit>,
+    /// Si el cuerpo es ficticio, inventado para el juego (doc 22 §1.1); si falta, es real.
+    #[serde(default)]
+    pub fictional: bool,
 }
 
 /// Una regla que un [`Body`] no cumple: el campo y qué le pasa. `Display`: `mass_kg: ...`.
