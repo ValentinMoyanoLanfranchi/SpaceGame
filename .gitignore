@@ -27,3 +27,6 @@ Thumbs.db
 .env.*
 *.pem
 *.key
+
+# Estado local de la skill dev-flow
+.dev-flow/

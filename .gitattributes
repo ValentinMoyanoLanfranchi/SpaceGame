@@ -1,3 +1,5 @@
 # Los esquemas generados se comparan byte a byte en CI: siempre LF, sin conversion de autocrlf.
 data/schema/**/*.json text eol=lf
 data/schema/*.json text eol=lf
+# Scripts de las skills: siempre LF (en Windows autocrlf rompería bash).
+.claude/**/*.sh text eol=lf
